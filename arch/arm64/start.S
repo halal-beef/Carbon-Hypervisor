@@ -64,8 +64,23 @@ el2_vector_table:
 // Exception Handler
 //
 unhandled_exception:
+#ifdef CARBON_USB_UART
+  adrp x16, carbon_debug_fault_record
+  add  x16, x16, :lo12:carbon_debug_fault_record
+  mrs  x17, esr_el2
+  str  x17, [x16]
+  mrs  x17, elr_el2
+  str  x17, [x16, #8]
+  mrs  x17, far_el2
+  str  x17, [x16, #16]
+  mrs  x17, hpfar_el2
+  str  x17, [x16, #24]
+  mrs  x17, spsr_el2
+  str  x17, [x16, #32]
+#endif
+fault_wait:
   wfe
-  b     unhandled_exception
+  b     fault_wait
 
 //
 // SMC Trap Handler
@@ -93,7 +108,17 @@ exception_smc_hook:
   mrs   x16, esr_el2
   lsr   x16, x16, #26
   cmp   x16, #0x17
+#ifdef CARBON_USB_UART
+  b.eq  handle_smc
+  mov   x0, sp
+  mrs   x1, esr_el2
+  bl    carbon_debug_sync
+  cbz   x0, unhandled_exception
+  b     skip_smc_passthru
+handle_smc:
+#else
   b.ne  unhandled_exception
+#endif
 
   // Execute SMC Handler
   mov   x0, sp
@@ -118,6 +143,10 @@ smc_passthru:
   // Save Return Values
   stp   x0,  x1,  [sp, #0]
   stp   x2,  x3,  [sp, #16]
+#ifdef CARBON_USB_UART
+  // Vendor EL3 context restore may restore the original HCR/VTTBR values.
+  bl    carbon_debug_attach
+#endif
 
 skip_smc_passthru:
   // Advance ELR_EL2
@@ -145,3 +174,11 @@ skip_smc_passthru:
 
   // Resume Execution
   eret
+
+#ifdef CARBON_USB_UART
+.bss
+.balign 64
+.global carbon_debug_fault_record
+carbon_debug_fault_record:
+  .skip 64
+#endif

@@ -31,3 +31,11 @@ A new File called `hyp.bin` will show up after the Build, Which is the File you'
 - [halal-beef](https://github.com/halal-beef/) for his [exynos990-payloads](https://github.com/halal-beef/exynos990-payloads/), which is used as a Base and for making the Dynamic Trampoline Code.
 - [Nikroks](https://github.com/N1kroks/) for his Guidance on How to properly make a Hypervisor.
 - [Robotix](https://github.com/Robotix22/) for the Basic Hypervisor Implementation.
+
+## Optional Exynos7885 USB debug UART
+
+See [the USB UART bring-up guide](docs/usb-uart.md) for the exclusive DWC3
+transport, opt-in UEFI integration, build commands, and validation status.
+This feature remains experimental. USB enumeration and Windows kernel
+debugging, including break-in and resume, have been confirmed on an Exynos7885
+tablet.

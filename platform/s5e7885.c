@@ -12,6 +12,7 @@
 #include <pmu.h>
 #include <gic.h>
 #include <psci_trampoline.h>
+#include <carbon_debug.h>
 
 //
 // Core MPIDRs
@@ -75,7 +76,16 @@ platform_secondary_handoff (uint32_t *code)
   instructions[11] = STR_W (17, 16);                      // Preserve other SGIs and senders.
   instructions[12] = DSB_SY;                              // Wait for memory to commit.
 
+#ifdef CARBON_USB_UART
+  /* BL31 restores EL2 independently on each CPU. Install the shared stage-2
+   * context before the AP enters guest code; preserve normal SMC handling. */
+  instructions[13] = MOVZ (0, CARBON_DEBUG_ATTACH & 0xffff, 0);
+  instructions[14] = MOVK (0, CARBON_DEBUG_ATTACH >> 16, 1);
+  instructions[15] = 0xd4000003; /* SMC #0. */
+  return 16;
+#else
   return 13;
+#endif
 }
 
 void

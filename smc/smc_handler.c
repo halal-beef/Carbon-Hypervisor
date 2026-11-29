@@ -1,10 +1,18 @@
 #include <stdint.h>
 
 #include <psci.h>
+#include <carbon_debug.h>
 
 int
 smc_handler (uint64_t *cpu_reg)
 {
+  if (carbon_debug_smc (cpu_reg)) {
+    return 0;
+  }
+#ifdef CARBON_USB_UART
+  carbon_debug_poll ();
+#endif
+
   // Get SMC Function ID
   uint32_t function_id = (uint32_t)cpu_reg[0];
 

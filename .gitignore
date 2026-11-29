@@ -1,3 +1,6 @@
 *.o
 *.elf
 *.bin
+
+.build-config
+.build-config.tmp
